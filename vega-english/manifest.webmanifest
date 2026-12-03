@@ -1,0 +1,17 @@
+{
+ "name": "Vega English",
+ "short_name": "Vega English",
+ "description": "Aprender inglés jugando: palabras, cuentos, canciones y juegos",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "any",
+ "background_color": "#DCEFFF",
+ "theme_color": "#3D8BFD",
+ "lang": "en",
+ "icons": [
+  {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+  {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+  {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}

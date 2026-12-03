@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Vega English</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#3d8bfd">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful, calm — a picture book for a 4-year-old, with a quiet corner for mum.
+   IDEA: an owl's map of little islands; each island is a topic with six games.
+   PICTURE: Lulu the owl (drawn in SVG) and big emoji picture cards.
+   COLOUR and TYPE: sky blue ground, coral accent, sunny yellow stars; Fredoka.
+   LAYOUT: one column, huge touch targets, nothing to read for the child. */
+:root{color-scheme:light dark;--bg:light-dark(#dcefff,#0f1d36);--card:light-dark(#ffffff,#1a2e52);--ink:light-dark(#1d2b4f,#eef3ff);--soft:light-dark(#5a6a8f,#a9b8d9);--coral:#ff6b5a;--sun:#ffc83d;--grass:#2fae6b;--sky:#3d8bfd;--line:light-dark(#c9def5,#2b4370)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 Fredoka,"Trebuchet MS",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+#app{max-width:900px;margin:0 auto;padding:12px 14px 40px;min-height:100vh}
+.es{color:var(--soft);font-size:14px;font-weight:400}
+.hide-es .es{display:none}
+/* home */
+.hero{display:flex;align-items:center;gap:14px;padding:6px 0 4px}
+.owl{width:132px;height:132px;flex:none;animation:bob 3s ease-in-out infinite}
+.owl svg{width:100%;height:100%}
+.bubble{background:var(--card);border-radius:24px;padding:14px 18px;position:relative;box-shadow:0 4px 0 var(--line)}
+.bubble b{font-size:clamp(26px,6vw,40px);line-height:1.05;display:block}
+.quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:10px 0 16px}
+.quick button{background:var(--card);border-radius:20px;padding:12px 6px;font-size:30px;box-shadow:0 4px 0 var(--line);display:flex;flex-direction:column;align-items:center;position:relative}
+.quick span{font-size:16px;font-weight:600}
+.badge{position:absolute;top:6px;right:8px;background:var(--coral);color:#fff;font-size:13px;border-radius:99px;padding:1px 8px;font-style:normal}
+.map{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.isle{width:100%;background:var(--card);border-radius:28px;padding:14px 8px 10px;box-shadow:0 5px 0 var(--line);text-align:center;position:relative}
+.isle .ic{font-size:52px;display:block;line-height:1.1}
+.isle b{display:block;font-size:19px}
+.isle .st{font-size:15px;letter-spacing:1px}
+.isle.lock{opacity:.45;filter:grayscale(1)}
+.isle .num{position:absolute;top:8px;left:12px;font-size:13px;color:var(--soft)}
+.isle.next{outline:4px solid var(--sun)}
+.momlink{display:block;margin:28px auto 0;color:var(--soft);font-size:15px;text-decoration:underline;padding:12px}
+/* top bar */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.top h1{flex:1;font-size:26px;margin:0;line-height:1.1}
+.round{width:52px;height:52px;border-radius:50%;background:var(--card);box-shadow:0 4px 0 var(--line);font-size:24px;flex:none;display:grid;place-items:center}
+/* unit */
+.uhead{text-align:center;margin:4px 0 14px}
+.uhead .ic{font-size:76px;line-height:1}
+.acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.act{background:var(--card);border-radius:24px;padding:14px 8px;box-shadow:0 5px 0 var(--line);text-align:center}
+.act .ic{font-size:44px;display:block}
+.act b{font-size:19px;display:block}
+.act.next{outline:4px solid var(--sun);animation:pulse 1.6s ease-in-out infinite}
+details.mom{background:var(--card);border-radius:18px;padding:12px 16px;margin-top:18px}
+details.mom summary{font-weight:600;cursor:pointer;padding:6px 0}
+details.mom li{margin:6px 0}
+.say-btn{color:var(--sky);font-weight:600;padding:2px 4px}
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.card{background:var(--card);border-radius:24px;padding:12px 6px;box-shadow:0 5px 0 var(--line);text-align:center;transition:transform .15s}
+.card .ic{font-size:64px;display:block;line-height:1.15}
+.card b{font-size:21px}
+.card.seen{box-shadow:0 5px 0 var(--grass)}
+.card.on{transform:scale(1.07)}
+.chunks{display:flex;flex-direction:column;gap:8px;margin-top:16px}
+.chunk{background:var(--card);border-radius:18px;padding:12px 16px;text-align:left;box-shadow:0 4px 0 var(--line);font-size:20px}
+.bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.big{background:var(--coral);color:#fff;border-radius:99px;padding:14px 26px;font-size:21px;font-weight:600;box-shadow:0 5px 0 #c94a3c;min-height:56px}
+.big.alt{background:var(--sky);box-shadow:0 5px 0 #2364c9}
+.big.ok{background:var(--grass);box-shadow:0 5px 0 #1d7d4a}
+.big:active,.card:active,.opt:active,.act:active,.isle:active{transform:translateY(3px)}
+/* find / quiz */
+.dots{display:flex;gap:6px;justify-content:center;margin:2px 0 8px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}
+.dots i.d{background:var(--sun)}
+.prompt{display:flex;align-items:center;justify-content:center;gap:12px;font-size:clamp(24px,5vw,34px);font-weight:600;margin:10px 0 16px;text-align:center}
+.qpic{font-size:64px;text-align:center;margin-bottom:12px;letter-spacing:4px}
+.opts{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));max-width:560px;margin:0 auto}
+.opts.n3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.opt{background:var(--card);border-radius:28px;aspect-ratio:1;font-size:clamp(54px,14vw,92px);box-shadow:0 6px 0 var(--line);display:grid;place-items:center}
+.opt.ok{background:#d8f7e5;box-shadow:0 6px 0 var(--grass)}
+.opt.no{animation:shake .4s}
+.opt.hint{outline:5px dashed var(--sun)}
+/* say */
+.hero-pic{font-size:clamp(110px,30vw,170px);text-align:center;line-height:1.1;margin:6px 0}
+.word{text-align:center;font-size:clamp(34px,8vw,52px);font-weight:700;margin:0}
+.mic{width:110px;height:110px;border-radius:50%;background:var(--coral);color:#fff;font-size:50px;box-shadow:0 6px 0 #c94a3c}
+.mic.live{animation:pulse 1s infinite;background:var(--grass);box-shadow:0 6px 0 #1d7d4a}
+.note{text-align:center;color:var(--soft);font-size:15px;margin:8px auto;max-width:520px}
+/* story */
+.page{background:var(--card);border-radius:30px;padding:18px;box-shadow:0 6px 0 var(--line);text-align:center}
+.page .pic{font-size:clamp(80px,22vw,130px);line-height:1.15;letter-spacing:6px;min-height:1.2em}
+.page .txt{font-size:clamp(24px,5.4vw,34px);line-height:1.35;margin:10px 0 4px}
+.w{border-radius:8px;padding:0 2px;cursor:pointer}
+.w.hl{background:var(--sun);color:#1d2b4f}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px}
+.cover{font-size:clamp(30px,7vw,46px);font-weight:700;margin:6px 0}
+/* chant */
+.line{font-size:clamp(22px,5vw,30px);padding:8px 14px;border-radius:16px;margin:4px 0;transition:background .2s}
+.line.on{background:var(--sun);color:#1d2b4f}
+.line.you{background:#d8f7e5;color:#1d2b4f}
+.clap{font-size:60px;text-align:center;height:76px}
+.clap.go{animation:beat .6s infinite}
+/* move */
+.cmd{font-size:clamp(30px,7vw,46px);font-weight:700;text-align:center;margin:6px 0}
+/* done */
+.done{text-align:center;padding-top:20px}
+.done .stars{font-size:70px;letter-spacing:6px}
+.done h2{font-size:40px;margin:10px 0}
+/* stickers */
+.album{display:grid;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:12px}
+.stk{background:var(--card);border-radius:50%;aspect-ratio:1;display:grid;place-items:center;font-size:56px;box-shadow:0 5px 0 var(--line)}
+.stk.no{opacity:.25;filter:grayscale(1)}
+/* mom */
+.momp{font-size:16px;line-height:1.55}
+.momp h2{font-size:24px;margin:18px 0 8px}
+.momp details{background:var(--card);border-radius:18px;padding:10px 16px;margin:10px 0}
+.momp summary{font-weight:600;font-size:18px;cursor:pointer;padding:8px 0}
+.momp table{width:100%;border-collapse:collapse;font-size:15px}
+.momp td,.momp th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+.momp label{display:flex;gap:10px;align-items:center;margin:10px 0;flex-wrap:wrap}
+.momp select,.momp input[type=range],.momp textarea{font:inherit;font-size:16px}
+.momp select{padding:8px;border-radius:10px}
+.momp textarea{width:100%;min-height:80px;border-radius:12px;padding:8px;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.sm{background:var(--sky);color:#fff;border-radius:12px;padding:10px 14px;font-size:16px;font-weight:600;min-height:44px}
+.sm.red{background:#d64545}
+.gate{text-align:center;padding-top:40px}
+.gate .opts{max-width:360px}
+.gate .opt{font-size:44px;aspect-ratio:auto;padding:16px}
+/* overlays */
+.rest{position:fixed;inset:0;background:rgba(15,29,54,.92);color:#fff;display:grid;place-items:center;text-align:center;z-index:50;padding:20px}
+.rest div{font-size:90px}
+.rest h2{font-size:38px;margin:8px 0}
+.fx{position:fixed;pointer-events:none;font-size:34px;z-index:60;animation:fly 1s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.4) rotate(200deg);opacity:0}}
+@keyframes bob{50%{transform:translateY(-6px)}}
+@keyframes pulse{50%{transform:scale(1.05)}}
+@keyframes beat{50%{transform:scale(1.25)}}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:600px){.hero .owl{width:100px;height:100px}.top h1{font-size:22px}}
+</style>
+</head>
+<body>
+<main id="app"><p style="text-align:center;padding:60px 0;font-size:24px">Loading… 🦉</p></main>
+<script>
+{
+/* ======================= CONTENT ======================= */
+const OWL=`<svg viewBox="0 0 120 120" aria-label="Lulu the owl"><ellipse cx="60" cy="112" rx="34" ry="5" fill="#000" opacity=".12"/><path d="M30 30 L38 8 L50 24 Z M90 30 L82 8 L70 24 Z" fill="#d9692a"/><ellipse cx="60" cy="66" rx="40" ry="44" fill="#f08a3c"/><ellipse cx="60" cy="80" rx="25" ry="27" fill="#ffd9a8"/><path d="M45 74 q4 4 8 0 M58 84 q4 4 8 0 M70 74 q4 4 8 0 M50 94 q4 4 8 0 M64 96 q4 4 8 0" stroke="#e6a86a" stroke-width="2" fill="none"/><ellipse cx="23" cy="70" rx="9" ry="22" fill="#d9692a" transform="rotate(14 23 70)"/><ellipse cx="97" cy="70" rx="9" ry="22" fill="#d9692a" transform="rotate(-14 97 70)"/><circle cx="44" cy="44" r="16" fill="#fff"/><circle cx="76" cy="44" r="16" fill="#fff"/><circle cx="46" cy="46" r="8" fill="#1d2b4f"/><circle cx="74" cy="46" r="8" fill="#1d2b4f"/><circle cx="49" cy="43" r="3" fill="#fff"/><circle cx="77" cy="43" r="3" fill="#fff"/><path d="M54 56 L66 56 L60 66 Z" fill="#ffc83d"/><path d="M44 108 l-6 4 M48 108 v5 M52 108 l6 4 M68 108 l-6 4 M72 108 v5 M76 108 l6 4" stroke="#ffc83d" stroke-width="4" stroke-linecap="round"/><circle cx="34" cy="60" r="5" fill="#ff8f8f" opacity=".6"/><circle cx="86" cy="60" r="5" fill="#ff8f8f" opacity=".6"/></svg>`;
+
+// words: [english, spanish, emoji, (-ing form)]
+// move: [english command, emoji, spanish]
+// story pages: [picture, english text]; quiz: [question, [answer, wrong, wrong], picture?]
+const UNITS=[
+{id:"hello",en:"Hello!",es:"Saludos y emociones",ic:"👋",stk:"🌞",find:"Show me {w}!",
+ words:[["hello","hola","👋"],["goodbye","adiós","🚪"],["happy","contenta","😀"],["sad","triste","😢"],["angry","enfadada","😠"],["sleepy","con sueño","😴"],["yes","sí","👍"],["no","no","👎"]],
+ chunks:[["Hello! I'm Vega.","¡Hola! Soy Vega."],["How are you?","¿Cómo estás?"],["I'm happy!","¡Estoy contenta!"],["Goodbye! See you!","¡Adiós! ¡Hasta luego!"]],
+ move:[["Wave hello!","👋","Saluda con la mano"],["Make a happy face!","😀","Pon cara contenta"],["Make a sad face!","😢","Pon cara triste"],["Make an angry face!","😠","Pon cara de enfado"],["Show me sleepy!","😴","Haz que tienes sueño"],["Thumbs up!","👍","Pulgar arriba"]],
+ story:{t:"Hello, Lulu!",cover:"🦉🌳",pages:[["🦉🌳","This is Lulu. Lulu is an owl."],["🦉🐱","Hello, Cat! — Hello, Lulu!"],["🦉🐶","Hello, Dog! — Hello, Lulu!"],["🦉🐸","Hello, Frog! — Hello, Lulu!"],["🦉😀","Lulu has many friends. Lulu is happy!"],["🌙🦉😴","Now Lulu is sleepy. Goodbye, friends! — Goodbye, Lulu!"]],
+  quiz:[["Who is Lulu?",["🦉","🐱","🐶"]],["Is Lulu happy?",["😀","😢","😠"]],["Find the frog!",["🐸","🐶","🐱"]]]},
+ chant:{t:"Hello Chant",lines:["Hello, hello, how are you?","I'm happy, happy! How about you?","Hello, hello, clap with me!","Clap, clap, one, two, three!"]},
+ home:[["Good morning!","¡Buenos días!"],["Good night!","¡Buenas noches!"],["How are you?","¿Cómo estás?"],["I'm fine, thank you.","Bien, gracias."]]},
+
+{id:"colours",en:"Colours",es:"Colores",ic:"🎨",stk:"🌈",find:"Find {w}!",
+ words:[["red","rojo","🔴"],["blue","azul","🔵"],["yellow","amarillo","🟡"],["green","verde","🟢"],["orange","naranja","🟠"],["purple","morado","🟣"],["pink","rosa","💗"],["black","negro","⚫"]],
+ chunks:[["What colour is it?","¿De qué color es?"],["It's red!","¡Es rojo!"],["I like blue.","Me gusta el azul."]],
+ move:[["Touch something red!","🔴","Toca algo rojo de casa"],["Find something blue!","🔵","Busca algo azul"],["Touch something yellow!","🟡","Toca algo amarillo"],["Show me something green!","🟢","Enséñame algo verde"],["Find something black!","⚫","Busca algo negro"],["Touch something pink!","💗","Toca algo rosa"]],
+ story:{t:"Lulu's Rainbow",cover:"🌈🦉",pages:[["🍎","Look! An apple. What colour is it? It's red!"],["🍌","Look! A banana. What colour is it? It's yellow!"],["🐸","Look! A frog. What colour is it? It's green!"],["🍊","Look! An orange. What colour is it? It's orange!"],["🍇","Look! Grapes. What colour are they? They're purple!"],["🌈🦉","Red, yellow, green, orange, purple... a rainbow! Lulu loves colours!"]],
+  quiz:[["What colour is the banana?",["🟡","🔴","🟢"],"🍌"],["Find the red apple!",["🍎","🍌","🍇"]],["What colour is the frog?",["🟢","🟣","🟡"],"🐸"]]},
+ chant:{t:"Colour Chant",lines:["Red and yellow, green and blue,","I like colours! How about you?","Pink and purple, orange too,","Colours, colours, me and you!"]},
+ home:[["What colour is it?","¿De qué color es?"],["It's blue!","¡Es azul!"],["My favourite colour is pink.","Mi color favorito es el rosa."],["The red one, please.","El rojo, por favor."]]},
+
+{id:"numbers",en:"Numbers",es:"Números 1–10",ic:"🔢",stk:"⭐",find:"Find number {w}!",
+ words:[["one","uno","1️⃣"],["two","dos","2️⃣"],["three","tres","3️⃣"],["four","cuatro","4️⃣"],["five","cinco","5️⃣"],["six","seis","6️⃣"],["seven","siete","7️⃣"],["eight","ocho","8️⃣"],["nine","nueve","9️⃣"],["ten","diez","🔟"]],
+ chunks:[["How many?","¿Cuántos?"],["Let's count!","¡Vamos a contar!"],["I'm four!","¡Tengo cuatro años!"]],
+ move:[["Clap three times!","👏","Da 3 palmadas"],["Jump two times!","🦘","Salta 2 veces"],["Show me five fingers!","🖐️","Enseña 5 dedos"],["Stamp four times!","🦶","Da 4 pisotones"],["Show me one finger!","☝️","Enseña 1 dedo"],["Count to ten with Mummy!","🔟","Contad hasta 10 juntas"]],
+ story:{t:"Little Stars",cover:"🌙⭐",pages:[["🌙","It's night. Look at the sky!"],["⭐","One little star."],["⭐⭐","Two little stars."],["⭐⭐⭐","Three little stars."],["⭐⭐⭐⭐","Four little stars."],["⭐⭐⭐⭐⭐","Five little stars! Good night, stars!"]],
+  quiz:[["How many stars?",["3️⃣","2️⃣","5️⃣"],"⭐⭐⭐"],["How many stars?",["5️⃣","4️⃣","1️⃣"],"⭐⭐⭐⭐⭐"],["How many moons?",["1️⃣","3️⃣","4️⃣"],"🌙"]]},
+ chant:{t:"Counting Chant",lines:["One, two, three, look at me!","Four, five, six, pick up sticks!","Seven, eight, nine, I'm fine!","Ten! Let's count again!"]},
+ home:[["How many?","¿Cuántos hay?"],["Let's count the stairs!","¡Contemos los escalones!"],["One more!","¡Uno más!"],["How old are you? I'm four.","¿Cuántos años tienes? Cuatro."]]},
+
+{id:"animals",en:"Animals",es:"Animales",ic:"🐾",stk:"🦁",find:"Find the {w}!",
+ words:[["cat","gato","🐱"],["dog","perro","🐶"],["bird","pájaro","🐦"],["fish","pez","🐟"],["cow","vaca","🐮"],["duck","pato","🦆"],["pig","cerdo","🐷"],["horse","caballo","🐴"],["lion","león","🦁"],["monkey","mono","🐵"]],
+ chunks:[["It's a cat!","¡Es un gato!"],["The cow says moo.","La vaca dice mu."],["I like dogs.","Me gustan los perros."]],
+ move:[["Walk like a cat!","🐱","Camina como un gato"],["Fly like a bird!","🐦","Vuela como un pájaro"],["Swim like a fish!","🐟","Nada como un pez"],["Roar like a lion!","🦁","Ruge como un león"],["Jump like a monkey!","🐵","Salta como un mono"],["Say moo like a cow!","🐮","Di mu como una vaca"]],
+ story:{t:"Who Says Moo?",cover:"🐮❓",pages:[["🐮","Who says moo? The cow says moo! Moo!"],["🦆","Who says quack? The duck says quack! Quack, quack!"],["🐶","Who says woof? The dog says woof! Woof, woof!"],["🐱","Who says meow? The cat says meow! Meow!"],["🦁","Who says roar? The lion says roar! Roar!"],["🦉🌙","And who says hoo-hoo? Lulu says hoo-hoo! Good night!"]],
+  quiz:[["Who says quack?",["🦆","🐮","🐷"]],["Who says woof?",["🐶","🐱","🦁"]],["Who says moo?",["🐮","🐴","🐟"]]]},
+ chant:{t:"Animal Chant",lines:["Cat says meow, dog says woof,","Cow says moo, moo, on the roof!","Duck says quack and pig says oink,","Animals, animals, let's all sing!"]},
+ home:[["Look! A dog!","¡Mira, un perro!"],["Be gentle with the cat.","Con cuidado con el gato."],["What does the cow say?","¿Qué dice la vaca?"],["Let's feed the birds.","Vamos a dar de comer a los pájaros."]]},
+
+{id:"body",en:"My Body",es:"El cuerpo",ic:"🙆",stk:"💃",find:"Find the {w}!",
+ words:[["head","cabeza","🙆"],["eyes","ojos","👀"],["nose","nariz","👃"],["mouth","boca","👄"],["ears","orejas","👂"],["hands","manos","🖐️"],["legs","piernas","🦵"],["feet","pies","🦶"]],
+ chunks:[["Touch your nose!","¡Tócate la nariz!"],["This is my head.","Esta es mi cabeza."],["I have two eyes.","Tengo dos ojos."]],
+ move:[["Touch your head!","🙆","Tócate la cabeza"],["Touch your nose!","👃","Tócate la nariz"],["Touch your ears!","👂","Tócate las orejas"],["Clap your hands!","👏","Da palmas"],["Stamp your feet!","🦶","Pisa fuerte"],["Shake your legs!","🦵","Mueve las piernas"],["Open your mouth!","👄","Abre la boca"],["Close your eyes!","🙈","Cierra los ojos"]],
+ story:{t:"Lulu's Dance",cover:"🦉💃",pages:[["🦉🎵","Lulu loves to dance. Let's dance with Lulu!"],["🙆","Shake, shake, shake your head!"],["🖐️","Clap, clap, clap your hands!"],["🦶","Stamp, stamp, stamp your feet!"],["👀","Blink, blink, blink your eyes!"],["🦉😴","Now sit down... and rest. Good dancing!"]],
+  quiz:[["Find the nose!",["👃","👂","👀"]],["Find the feet!",["🦶","🖐️","🙆"]],["What do you clap?",["🖐️","🦵","👃"]]]},
+ chant:{t:"Body Chant",lines:["Touch your head, touch your nose,","Touch your ears and touch your toes!","Clap your hands, one, two, three,","Shake your legs and dance with me!"]},
+ home:[["Wash your hands!","¡Lávate las manos!"],["Brush your teeth!","¡Lávate los dientes!"],["Blow your nose.","Suénate la nariz."],["Where is your nose?","¿Dónde está tu nariz?"]]},
+
+{id:"family",en:"My Family",es:"La familia",ic:"👨‍👩‍👧",stk:"❤️",find:"Find {w}!",
+ words:[["mummy","mamá","👩"],["daddy","papá","👨"],["baby","bebé","👶"],["sister","hermana","👧"],["brother","hermano","👦"],["grandma","abuela","👵"],["grandpa","abuelo","👴"],["family","familia","👨‍👩‍👧"]],
+ chunks:[["This is my mummy.","Esta es mi mamá."],["I love you!","¡Te quiero!"],["Where's Daddy?","¿Dónde está papá?"]],
+ move:[["Give Mummy a hug!","🤗","Dale un abrazo a mamá"],["Rock the baby!","👶","Acuna al bebé"],["Walk like Grandpa!","👴","Camina como el abuelo"],["Blow a kiss!","😘","Tira un beso"],["Wave to your family!","👋","Saluda a tu familia"],["Say: I love you!","❤️","Di: I love you!"]],
+ story:{t:"Where Is Baby?",cover:"👶❓",pages:[["👶❓","Where is Baby? Let's look!"],["👨","Is Baby with Daddy? No!"],["👵","Is Baby with Grandma? No!"],["👦","Is Baby with Brother? No!"],["👩👶","Is Baby with Mummy? Yes! Here is Baby!"],["❤️","I love you, Baby!"]],
+  quiz:[["Who has Baby?",["👩","👨","👵"]],["Find Grandma!",["👵","👴","👶"]],["Find the baby!",["👶","👦","👩"]]]},
+ chant:{t:"Family Chant",lines:["Mummy, Daddy, Grandma too,","Brother, sister, I love you!","Baby, Grandpa, big and small,","My family, I love you all!"]},
+ home:[["I love you!","¡Te quiero!"],["Give me a hug!","¡Dame un abrazo!"],["Let's call Grandma.","Vamos a llamar a la abuela."],["Daddy is home!","¡Papá está en casa!"]]},
+
+{id:"food",en:"Food",es:"Comida",ic:"🍎",stk:"🧁",find:"Find the {w}!",
+ words:[["apple","manzana","🍎"],["banana","plátano","🍌"],["bread","pan","🍞"],["milk","leche","🥛"],["water","agua","💧"],["cheese","queso","🧀"],["egg","huevo","🥚"],["cake","tarta","🎂"]],
+ chunks:[["I like apples!","¡Me gustan las manzanas!"],["Yummy!","¡Qué rico!"],["Yes, please!","¡Sí, por favor!"],["No, thank you.","No, gracias."]],
+ move:[["Eat an apple! Crunch!","🍎","Haz que comes una manzana"],["Drink some milk!","🥛","Haz que bebes leche"],["Rub your tummy: yummy!","😋","Frótate la barriga: ¡qué rico!"],["Make a yucky face!","🤢","Pon cara de asco"],["Peel a banana!","🍌","Pela un plátano"],["Bake a cake!","🎂","Haz una tarta"]],
+ story:{t:"Bear's Picnic",cover:"🐻🧺",pages:[["🐻🧺","Bear is hungry. It's picnic time!"],["🍎","An apple? Yes, please! I like apples. Yummy!"],["🧀","Cheese? Yes, please! I like cheese. Yummy!"],["🥦","Broccoli? No, thank you!"],["🎂","Cake? Yes, please! I love cake!"],["🐻😴","Bear is full. Good night, Bear!"]],
+  quiz:[["Who has a picnic?",["🐻","🦉","🐱"]],["What does Bear love?",["🎂","🥦","🍞"]],["Find the cheese!",["🧀","🍞","🥚"]]]},
+ chant:{t:"Food Chant",lines:["Apples, apples, crunch, crunch, crunch,","I like apples for my lunch!","Milk and bread and cheese for me,","Yummy, yummy, one, two, three!"]},
+ home:[["Are you hungry?","¿Tienes hambre?"],["It's dinner time!","¡A cenar!"],["Can I have water, please?","¿Me das agua, por favor?"],["Yes, please! / No, thank you.","Sí, por favor / No, gracias."]]},
+
+{id:"toys",en:"Toys",es:"Juguetes y casa",ic:"🧸",stk:"🎁",find:"Find the {w}!",
+ words:[["ball","pelota","⚽"],["teddy","osito","🧸"],["doll","muñeca","🪆"],["car","coche","🚗"],["book","libro","📖"],["box","caja","📦"],["bed","cama","🛏️"],["chair","silla","🪑"]],
+ chunks:[["Where is Teddy?","¿Dónde está el osito?"],["It's in the box.","Está en la caja."],["It's on the chair.","Está en la silla."],["It's under the bed.","Está debajo de la cama."]],
+ move:[["Sit on a chair!","🪑","Siéntate en una silla"],["Look under the bed!","🛏️","Mira debajo de la cama"],["Find your teddy!","🧸","Busca tu osito"],["Open a book!","📖","Abre un libro"],["Drive a car! Brrrm!","🚗","Conduce un coche"],["Kick a ball!","⚽","Chuta una pelota"]],
+ story:{t:"Where Is Teddy?",cover:"🧸❓",pages:[["👧❓","Vega can't find Teddy. Where is Teddy?"],["📦","Is Teddy in the box? No!"],["🛏️","Is Teddy under the bed? No!"],["🪑","Is Teddy on the chair? No!"],["🚗","Is Teddy in the car? No!"],["🧸🛏️","Look! Teddy is in Vega's bed! Night night, Teddy!"]],
+  quiz:[["Find Teddy!",["🧸","⚽","🚗"]],["Where is Teddy?",["🛏️","📦","🪑"]],["Find the box!",["📦","📖","🪆"]]]},
+ chant:{t:"Teddy Chant",lines:["Ball and teddy, car and book,","In and on and under, look!","Where's my teddy? Where can it be?","Here it is! Yippee!"]},
+ home:[["Tidy up your toys!","¡Recoge los juguetes!"],["Where is your teddy?","¿Dónde está tu osito?"],["It's under the bed.","Está debajo de la cama."],["Let's read a book!","¡Vamos a leer un libro!"]]},
+
+{id:"clothes",en:"Clothes",es:"La ropa",ic:"👕",stk:"👑",find:"Find the {w}!",
+ words:[["hat","sombrero","👒"],["shoes","zapatos","👟"],["socks","calcetines","🧦"],["coat","abrigo","🧥"],["dress","vestido","👗"],["T-shirt","camiseta","👕"],["trousers","pantalones","👖"],["gloves","guantes","🧤"]],
+ chunks:[["Put on your coat!","¡Ponte el abrigo!"],["Take off your shoes.","Quítate los zapatos."],["It's cold!","¡Hace frío!"]],
+ move:[["Put on your hat!","👒","Haz que te pones el sombrero"],["Take off your shoes!","👟","Quítate los zapatos"],["Touch your socks!","🧦","Toca tus calcetines"],["Zip up your coat!","🧥","Súbete la cremallera"],["Show me your T-shirt!","👕","Enseña tu camiseta"],["Put on your gloves!","🧤","Haz que te pones los guantes"]],
+ story:{t:"Lulu Gets Dressed",cover:"🦉🧥",pages:[["❄️🦉","It's cold today! Brrr!"],["🧥","Lulu puts on her coat."],["👒","Lulu puts on her hat."],["🧤","Lulu puts on her gloves."],["👟","Lulu puts on her shoes."],["☃️🦉","Now Lulu is warm. Let's play in the snow!"]],
+  quiz:[["Is it hot or cold?",["❄️","☀️","🔥"]],["Find the hat!",["👒","🧦","🧤"]],["Find the gloves!",["🧤","👟","👗"]]]},
+ chant:{t:"Getting Dressed Chant",lines:["Socks on, shoes on,","Coat on, hat on,","Zip, zip, zip!","Off we go! Let's play outside!"]},
+ home:[["Put on your shoes!","¡Ponte los zapatos!"],["Get dressed, please.","Vístete, por favor."],["Pyjamas on!","¡El pijama!"],["Take off your coat.","Quítate el abrigo."]]},
+
+{id:"weather",en:"Weather",es:"El tiempo y la naturaleza",ic:"🌦️",stk:"🌻",find:"Find the {w}!",
+ words:[["sun","sol","☀️"],["rain","lluvia","🌧️"],["snow","nieve","❄️"],["cloud","nube","☁️"],["wind","viento","🌬️"],["tree","árbol","🌳"],["flower","flor","🌸"],["rainbow","arcoíris","🌈"]],
+ chunks:[["It's sunny!","¡Hace sol!"],["It's raining!","¡Está lloviendo!"],["It's windy!","¡Hace viento!"],["What's the weather like?","¿Qué tiempo hace?"]],
+ move:[["Be a tall tree!","🌳","Sé un árbol alto"],["Blow like the wind!","🌬️","Sopla como el viento"],["Be a little flower!","🌸","Sé una florecita"],["Make rain with your fingers!","🌧️","Haz lluvia con los dedos"],["Shiver! It's cold!","❄️","Tiembla, ¡qué frío!"],["Look at the sky!","☁️","Mira el cielo por la ventana"]],
+ story:{t:"Vega's Week",cover:"🌦️👧",pages:[["☀️","Monday. It's sunny! Vega plays in the park."],["🌧️","Tuesday. It's rainy! Vega jumps in puddles. Splash!"],["🌬️🪁","Wednesday. It's windy! Vega flies a kite."],["❄️☃️","Thursday. It's snowy! Vega makes a snowman."],["🌦️","Friday. Sun and rain..."],["🌈","Look! A rainbow! Wow!"]],
+  quiz:[["Which one is rainy?",["🌧️","☀️","❄️"]],["Find the rainbow!",["🌈","☁️","🌸"]],["It's windy. What does Vega fly?",["🪁","⚽","🚗"]]]},
+ chant:{t:"Rain Rhyme",lines:["Rain, rain, go away,","Come again another day.","Sun, sun, come and play,","Shine on Vega every day!"]},
+ home:[["What's the weather like?","¿Qué tiempo hace?"],["It's sunny!","¡Hace sol!"],["Take your umbrella!","¡Coge el paraguas!"],["Look at the clouds!","¡Mira las nubes!"]]},
+
+{id:"actions",en:"Actions",es:"Acciones",ic:"🏃",stk:"🏅",find:"Who is {ing}?",
+ words:[["run","correr","🏃","running"],["jump","saltar","🦘","jumping"],["swim","nadar","🏊","swimming"],["dance","bailar","💃","dancing"],["sing","cantar","🎤","singing"],["clap","aplaudir","👏","clapping"],["climb","trepar","🧗","climbing"],["sleep","dormir","😴","sleeping"]],
+ chunks:[["I can jump!","¡Sé saltar!"],["Can you swim?","¿Sabes nadar?"],["Yes, I can!","¡Sí, sé!"],["No, I can't.","No, no sé."]],
+ move:[["Run on the spot!","🏃","Corre sin moverte del sitio"],["Jump, jump, jump!","🦘","¡Salta, salta!"],["Swim like a fish!","🏊","Nada como un pez"],["Dance!","💃","¡Baila!"],["Sing a song!","🎤","Canta una canción"],["Go to sleep... wake up!","😴","Duerme... ¡y despierta!"]],
+ story:{t:"Can You Jump?",cover:"🐸❓",pages:[["🐸","Frog can jump. Can you jump? Yes, I can!"],["🐟","Fish can swim. Can you swim? Yes, I can!"],["🐵","Monkey can climb. Can you climb? Yes, I can!"],["🎤","Bird can sing. Can you sing? Yes, I can!"],["🦉","Lulu can fly. Can you fly?"],["😄","No, I can't! Ha, ha, ha!"]],
+  quiz:[["Who can jump?",["🐸","🐟","🐮"]],["Who can climb?",["🐵","🐟","🐮"]],["Can Vega fly?",["👎","👍"]]]},
+ chant:{t:"Action Chant",lines:["Run, run, run around,","Jump, jump, off the ground!","Clap, clap, dance with me,","Now sit down! One, two, three!"]},
+ home:[["Can you jump?","¿Sabes saltar?"],["Let's dance!","¡Vamos a bailar!"],["Stop! Go!","¡Para! ¡Sigue!"],["Sit down, please.","Siéntate, por favor."]]},
+
+{id:"opposites",en:"Big and Small",es:"Contrarios",ic:"🐘",stk:"🚀",find:"Which one is {w}?",
+ words:[["big","grande","🐘"],["small","pequeño","🐭"],["hot","caliente","🔥"],["cold","frío","🧊"],["fast","rápido","🚀"],["slow","lento","🐢"],["up","arriba","⬆️"],["down","abajo","⬇️"]],
+ chunks:[["It's big!","¡Es grande!"],["It's very small.","Es muy pequeño."],["Careful, it's hot!","¡Cuidado, quema!"]],
+ move:[["Make yourself big!","🐘","Hazte grande"],["Make yourself small!","🐭","Hazte pequeñita"],["Walk fast!","🚀","Camina rápido"],["Walk slowly!","🐢","Camina despacio"],["Hands up!","⬆️","Manos arriba"],["Hands down!","⬇️","Manos abajo"]],
+ story:{t:"Big and Small",cover:"🐘🐭",pages:[["🐘🐭","This is Elephant. Elephant is big. This is Mouse. Mouse is small."],["🚪🧀","Look! Cheese! Behind a little door."],["🐘🚪","Elephant tries. Push! Push! Oh no! Elephant is too big!"],["🐭🚪","Mouse tries. Mouse is small. Mouse goes in! Hooray!"],["🐭🧀🐘","Mouse shares the cheese with Elephant."],["❤️","Big friend, small friend. Thank you, Mouse!"]],
+  quiz:[["Who is big?",["🐘","🐭","🐢"]],["Who is small?",["🐭","🐘","🐴"]],["Who goes in the little door?",["🐭","🐘"]]]},
+ chant:{t:"Opposites Chant",lines:["Up, up, up to the sky,","Down, down, down, bye-bye!","Fast, fast, run, run, run,","Slow, slow... like a sleepy sun."]},
+ home:[["Hands up!","¡Manos arriba!"],["Careful, it's hot!","¡Cuidado, quema!"],["Slowly, please.","Despacio, por favor."],["Wow, it's big!","¡Uau, qué grande!"]]}
+];
+
+// Traditional rhymes (public domain, 17th–19th century)
+const RHYMES=[
+ {t:"Twinkle, Twinkle, Little Star",ic:"⭐",lines:["Twinkle, twinkle, little star,","How I wonder what you are!","Up above the world so high,","Like a diamond in the sky.","Twinkle, twinkle, little star,","How I wonder what you are!"]},
+ {t:"Pat-a-cake",ic:"🎂",lines:["Pat-a-cake, pat-a-cake, baker's man,","Bake me a cake as fast as you can.","Pat it and prick it and mark it with V,","And put it in the oven for Vega and me!"]},
+ {t:"Row, Row, Row Your Boat",ic:"🚣",lines:["Row, row, row your boat,","Gently down the stream.","Merrily, merrily, merrily, merrily,","Life is but a dream."]},
+ {t:"Hickory Dickory Dock",ic:"🐭",lines:["Hickory, dickory, dock,","The mouse ran up the clock.","The clock struck one,","The mouse ran down,","Hickory, dickory, dock."]},
+ {t:"Humpty Dumpty",ic:"🥚",lines:["Humpty Dumpty sat on a wall,","Humpty Dumpty had a great fall.","All the king's horses and all the king's men","Couldn't put Humpty together again."]},
+ {t:"Baa, Baa, Black Sheep",ic:"🐑",lines:["Baa, baa, black sheep,","Have you any wool?","Yes sir, yes sir,","Three bags full!","One for the master,","And one for the dame,","And one for the little girl","Who lives down the lane."]}
+];
+
+const ACTS=[
+ {id:"words",ic:"👂",en:"Listen",es:"Escuchar palabras"},
+ {id:"find",ic:"🔍",en:"Find it!",es:"Encontrar el dibujo"},
+ {id:"say",ic:"🗣️",en:"Say it!",es:"Repetir en voz alta"},
+ {id:"move",ic:"🤸",en:"Move!",es:"Juego de acción con mamá"},
+ {id:"story",ic:"📖",en:"Story",es:"Cuento y preguntas"},
+ {id:"chant",ic:"🎶",en:"Chant",es:"Canción: escucha y repite"}
+];
+const PRAISE=["Great job!","Well done!","Yes! Super!","Fantastic!","Brilliant!","You did it!","Wow, Vega!"];
+const BOXDAYS=[0,1,2,4,7,14,30];
+
+/* ======================= STATE ======================= */
+const KEY="vegaEnglish_v1";
+const DEF={stars:{},words:{},stickers:[],days:{},settings:{accent:"en-GB",rate:0.85,showES:true,breakMin:15,unlockAll:false}};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.settings)S=JSON.parse(JSON.stringify(DEF));
+S.settings=Object.assign({},DEF.settings,S.settings);
+for(const k of ["stars","words","days"])S[k]=S[k]||{};
+S.stickers=S.stickers||[];
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const today=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+
+const ALLW=[];UNITS.forEach(u=>u.words.forEach(w=>ALLW.push({en:w[0],es:w[1],e:w[2],ing:w[3]||w[0],u})));
+const wordsOf=u=>ALLW.filter(w=>w.u===u);
+const findText=w=>w.u.find.replace("{w}",w.en).replace("{ing}",w.ing);
+
+function wRec(en){return S.words[en]||(S.words[en]={b:0,due:today(),ok:0,err:0})}
+function srs(w,right){const r=wRec(w.en);if(right){r.b=Math.min(6,r.b+1);r.ok++}else{r.b=Math.max(0,r.b-1);r.err++}r.due=today()+BOXDAYS[r.b];save()}
+function seenWord(w){if(!S.words[w.en]){wRec(w.en);save()}}
+const learned=()=>ALLW.filter(w=>S.words[w.en]);
+const dueList=()=>learned().filter(w=>S.words[w.en].due<=today());
+
+const stars=(u,a)=>(S.stars[u.id]||{})[a]||0;
+const doneCount=u=>ACTS.filter(a=>stars(u,a.id)).length;
+const unlocked=i=>i===0||S.settings.unlockAll||doneCount(UNITS[i-1])>=4;
+function setStar(u,a,n){S.stars[u.id]=S.stars[u.id]||{};S.stars[u.id][a]=Math.max(n,stars(u,a));let newStk=false;if(doneCount(u)===ACTS.length&&!S.stickers.includes(u.id)){S.stickers.push(u.id);newStk=true}save();return newStk}
+
+/* ======================= AUDIO ======================= */
+let voices=[];
+const hasTTS="speechSynthesis" in window;
+function loadVoices(){try{voices=speechSynthesis.getVoices()||[]}catch(e){}}
+if(hasTTS){loadVoices();speechSynthesis.onvoiceschanged=loadVoices}
+function pickVoice(lang){
+ const want=lang==="es"?"es-ES":S.settings.accent;
+ const norm=v=>v.lang.replace("_","-");
+ const pool=voices.filter(v=>norm(v)===want);
+ const good=pool.find(v=>/google|natural|enhanced|premium/i.test(v.name))||pool[0];
+ return good||voices.find(v=>norm(v).startsWith(lang==="es"?"es":"en"));
+}
+let seq=0;
+function speak(text,o={}){
+ if(!hasTTS){o.onend&&setTimeout(o.onend,600);return}
+ try{speechSynthesis.cancel()}catch(e){}
+ const u=new SpeechSynthesisUtterance(text);
+ const lang=o.lang||"en",v=pickVoice(lang);
+ if(v)u.voice=v;
+ u.lang=v?v.lang.replace("_","-"):(lang==="es"?"es-ES":S.settings.accent);
+ u.rate=(o.rate||1)*(lang==="en"?S.settings.rate:0.95);u.pitch=1.08;
+ if(o.onend){let fired=false;const f=()=>{if(!fired){fired=true;o.onend()}};u.onend=f;u.onerror=f;setTimeout(f,1800+text.length*110/u.rate)}
+ if(o.onb)u.onboundary=o.onb;
+ setTimeout(()=>{try{speechSynthesis.speak(u)}catch(e){}},40);
+}
+const sayP=(t,o={})=>new Promise(r=>speak(t,Object.assign({},o,{onend:r})));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+function chime(ok){try{const C=window._ac||(window._ac=new(window.AudioContext||window.webkitAudioContext)());const t=C.currentTime;(ok?[660,880,1320]:[260,200]).forEach((f,i)=>{const o=C.createOscillator(),g=C.createGain();o.type=ok?"sine":"triangle";o.frequency.value=f;g.gain.setValueAtTime(.0001,t+i*.1);g.gain.exponentialRampToValueAtTime(.22,t+i*.1+.02);g.gain.exponentialRampToValueAtTime(.0001,t+i*.1+.28);o.connect(g).connect(C.destination);o.start(t+i*.1);o.stop(t+i*.1+.3)})}catch(e){}}
+function burst(el){const r=el?el.getBoundingClientRect():{left:innerWidth/2,top:innerHeight/2,width:0,height:0};for(let i=0;i<12;i++){const s=document.createElement("span");s.className="fx";s.textContent=["⭐","🎉","✨","💛","🌟"][i%5];s.style.left=(r.left+r.width/2-17)+"px";s.style.top=(r.top+r.height/2-17)+"px";const a=Math.random()*Math.PI*2,d=90+Math.random()*120;s.style.setProperty("--x",Math.cos(a)*d+"px");s.style.setProperty("--y",Math.sin(a)*d+"px");document.body.appendChild(s);setTimeout(()=>s.remove(),1100)}}
+const praise=()=>PRAISE[Math.floor(Math.random()*PRAISE.length)];
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ======================= ROUTER ======================= */
+const app=document.getElementById("app");
+let H={};
+app.addEventListener("click",e=>{const b=e.target.closest("[data-do]");if(!b)return;const f=H[b.dataset.do];if(f)f(b.dataset.a,b)});
+function go(name,arg){seq++;try{speechSynthesis.cancel()}catch(e){}H=Object.assign({},BASE);document.body.classList.toggle("hide-es",!S.settings.showES);SCREENS[name](arg);scrollTo(0,0)}
+const BASE={go:a=>{const[n,x]=String(a).split(":");go(n,x)},home:()=>go("home"),
+ sayw:a=>speak(a),hi:()=>{speak("Hello, Vega! Let's play!")}};
+const top=(title,back)=>`<header class="top"><button class="round" data-do="go" data-a="${back}" aria-label="Volver">⬅️</button><h1>${title}</h1></header>`;
+const starTxt=n=>"★".repeat(n)+"☆".repeat(3-n);
+
+/* ======================= SCREENS ======================= */
+const SCREENS={};
+SCREENS.home=()=>{
+ const nextI=UNITS.findIndex((u,i)=>unlocked(i)&&doneCount(u)<ACTS.length);
+ const due=dueList().length;
+ app.innerHTML=`<section class="hero"><button class="owl" data-do="hi" aria-label="Lulu">${OWL}</button>
+ <div class="bubble"><b>Hello, Vega!</b><span class="es">Toca a Lulu · elige una isla</span></div></section>
+ <nav class="quick"><button data-do="go" data-a="review">🔁<span>Review</span>${due?`<em class="badge">${due}</em>`:""}</button>
+ <button data-do="go" data-a="rhymes">🎵<span>Rhymes</span></button>
+ <button data-do="go" data-a="stickers">🏆<span>Stickers</span></button></nav>
+ <ol class="map">${UNITS.map((u,i)=>{const lk=!unlocked(i);const st=u.id;return `<li><button class="isle ${lk?"lock":""} ${i===nextI?"next":""}" data-do="${lk?"locked":"go"}" data-a="unit:${i}">
+ <span class="num">${i+1}</span><span class="ic">${lk?"🔒":u.ic}</span><b>${u.en}</b><span class="es">${u.es}</span><div class="st">${S.stickers.includes(st)?u.stk:""} ${doneCount(u)}/6</div></button></li>`}).join("")}</ol>
+ <button class="momlink" data-do="go" data-a="gate">Para mamá · progreso, ajustes y método</button>`;
+ H.locked=()=>{chime(false);speak("Not yet! Play the island before.")};
+};
+
+SCREENS.unit=i=>{
+ const u=UNITS[+i];curU=+i;
+ const next=ACTS.find(a=>!stars(u,a.id));
+ app.innerHTML=top(u.en,"home")+`<div class="uhead"><button data-do="sayw" data-a="${esc(u.en)}" class="ic">${u.ic}</button><div class="es">${u.es}</div></div>
+ <div class="acts">${ACTS.map((a,k)=>`<button class="act ${next===a?"next":""}" data-do="go" data-a="${a.id}:${i}"><span class="ic">${a.ic}</span><b>${a.en}</b><span class="es">${k+1}. ${a.es}</span><div>${starTxt(stars(u,a.id))}</div></button>`).join("")}</div>
+ <details class="mom"><summary>Para mamá: inglés en casa con este tema</summary>
+ <p class="es" style="display:block">Usad estas frases durante el día, en situaciones reales (es lo que más ayuda). Toca para oírlas.</p>
+ <ul>${u.home.concat(u.chunks).map(h=>`<li><button class="say-btn" data-do="sayw" data-a="${esc(h[0])}">🔊 ${esc(h[0])}</button> <span class="es">${esc(h[1])}</span></li>`).join("")}</ul></details>`;
+ speak(u.en);
+};
+let curU=0;
+
+/* ---- 1. Listen ---- */
+SCREENS.words=i=>{
+ const u=UNITS[+i],W=wordsOf(u),seen=new Set();
+ app.innerHTML=top("👂 Listen","unit:"+i)+`<div class="bar"><button class="big alt" data-do="all">▶ Play all</button></div>
+ <div class="grid">${W.map((w,k)=>`<button class="card" data-do="tap" data-a="${k}" id="c${k}"><span class="ic">${w.e}</span><b>${esc(w.en)}</b><div class="es">${esc(w.es)}</div></button>`).join("")}</div>
+ <h2 style="margin:20px 4px 6px;font-size:20px">💬 Phrases</h2>
+ <div class="chunks">${u.chunks.map(c=>`<button class="chunk" data-do="sayw" data-a="${esc(c[0])}">🔊 ${esc(c[0])} <div class="es">${esc(c[1])}</div></button>`).join("")}</div>
+ <div class="bar" id="fin"></div>`;
+ const mark=k=>{seen.add(k);document.getElementById("c"+k).classList.add("seen");seenWord(W[k]);if(seen.size===W.length&&!stars(u,"words")){setStar(u,"words",3);document.getElementById("fin").innerHTML=`<button class="big ok" data-do="go" data-a="unit:${i}">★★★ Great listening!</button>`;speak("Great listening, Vega!");}};
+ H.tap=(k,b)=>{k=+k;b.classList.add("on");setTimeout(()=>b.classList.remove("on"),400);speak(W[k].en);mark(k)};
+ H.all=async()=>{const my=++seq;for(let k=0;k<W.length;k++){if(my!==seq)return;const c=document.getElementById("c"+k);c.classList.add("on");await sayP(W[k].en);c.classList.remove("on");mark(k);await wait(350)}};
+ if(stars(u,"words"))document.getElementById("fin").innerHTML=`<button class="big ok" data-do="go" data-a="unit:${i}">✓ Done</button>`;
+};
+
+/* ---- generic picture-choice engine (Find it, Review, Story quiz) ---- */
+function choiceGame({title,back,items,onRight,onWrong,onDone}){
+ let n=0,err=0,miss=0,busy=false,cur;
+ app.innerHTML=top(title,back)+`<div class="dots">${items.map(()=>"<i></i>").join("")}</div><div id="stage"></div>`;
+ const stage=document.getElementById("stage");
+ const show=()=>{
+  if(n>=items.length){onDone(err);return}
+  const it=items[n];miss=0;busy=false;
+  const opts=shuffle(it.opts.slice());cur={it,opts};
+  stage.innerHTML=`<div class="prompt"><button class="round" data-do="rep" aria-label="Repetir">🔊</button><span>${esc(it.text)}</span></div>${it.pic?`<div class="qpic">${it.pic}</div>`:""}
+  <div class="opts ${opts.length===3?"n3":""}">${opts.map((o,k)=>`<button class="opt" data-do="pick" data-a="${k}">${o.e}</button>`).join("")}</div>`;
+  speak(it.text);
+ };
+ H.rep=()=>speak(cur.it.text);
+ H.pick=(k,b)=>{
+  if(busy)return;const o=cur.opts[+k];
+  if(o===cur.it.opts[0]){busy=true;chime(true);b.classList.add("ok");burst(b);onRight&&onRight(cur.it,miss);
+   app.querySelectorAll(".dots i")[n].classList.add("d");const my=seq;
+   speak(praise()+(o.say?" "+o.say:""),{onend:()=>{if(my===seq){n++;show()}}});
+  }else{chime(false);b.classList.add("no");setTimeout(()=>b.classList.remove("no"),450);miss++;err++;
+   if(miss===1)onWrong&&onWrong(cur.it);
+   speak("Try again! "+cur.it.text);
+   if(miss>=2){const idx=cur.opts.indexOf(cur.it.opts[0]);app.querySelectorAll(".opt")[idx].classList.add("hint")}}
+ };
+ show();
+}
+function doneScreen(n,back,again,extra=""){
+ app.innerHTML=`<div class="done"><div class="owl" style="width:150px;height:150px;margin:0 auto">${OWL}</div><div class="stars">${starTxt(n).replace(/★/g,"⭐").replace(/☆/g,"▫️")}</div><h2>You did it!</h2>${extra}
+ <div class="bar"><button class="big alt" data-do="again">🔁 Again</button><button class="big ok" data-do="go" data-a="${back}">✓ OK</button></div></div>`;
+ H.again=again;burst();chime(true);speak(n===3?"Fantastic, Vega! Three stars!":"Well done, Vega!");
+}
+const starsFor=err=>err<=1?3:err<=3?2:1;
+const stickerMsg=u=>`<p style="font-size:22px">New sticker! <span style="font-size:64px;display:block">${u.stk}</span></p>`;
+
+/* ---- 2. Find it ---- */
+SCREENS.find=i=>{
+ const u=UNITS[+i],W=wordsOf(u),nOpt=+i<2?3:4;
+ const order=shuffle(W.slice()).concat(shuffle(W.slice())).slice(0,10);
+ const items=order.map(w=>{const others=shuffle(W.filter(x=>x!==w)).slice(0,nOpt-1);return{text:findText(w),opts:[w,...others].map(x=>({e:x.e,say:x.en,w:x})),w}});
+ choiceGame({title:"🔍 Find it!",back:"unit:"+i,items,
+  onRight:(it,miss)=>{if(!miss)srs(it.w,true)},onWrong:it=>srs(it.w,false),
+  onDone:err=>{const ns=setStar(u,"find",starsFor(err));doneScreen(starsFor(err),"unit:"+i,()=>go("find",i),ns?stickerMsg(u):"")}});
+};
+
+/* ---- 3. Say it ---- */
+let micBroken=false;
+function listen(cb){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR||micBroken){cb(null);return}
+ let r,done=false;const fin=x=>{if(!done){done=true;cb(x)}};
+ try{r=new SR()}catch(e){micBroken=true;fin(null);return}
+ r.lang=S.settings.accent;r.interimResults=false;r.maxAlternatives=5;
+ r.onresult=e=>fin([...e.results[0]].map(a=>a.transcript.toLowerCase()));
+ r.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture/.test(e.error))micBroken=true;fin(e.error==="no-speech"?[]:null)};
+ r.onend=()=>fin([]);
+ try{r.start()}catch(e){micBroken=true;fin(null)}
+}
+function lev(a,b){const m=[];for(let i=0;i<=a.length;i++){m[i]=[i];for(let j=1;j<=b.length;j++)m[i][j]=i?Math.min(m[i-1][j]+1,m[i][j-1]+1,m[i-1][j-1]+(a[i-1]===b[j-1]?0:1)):j}return m[a.length][b.length]}
+function heard(alts,target){const t=target.toLowerCase().replace(/[^a-z ]/g,"");return alts.some(s=>{s=s.replace(/[^a-z ]/g,"");if(s.includes(t))return true;return s.split(" ").some(x=>x&&1-lev(x,t)/Math.max(x.length,t.length)>=0.6)})}
+SCREENS.say=i=>{
+ const u=UNITS[+i],W=shuffle(wordsOf(u).slice()).slice(0,8);let n=0,good=0;
+ const hasSR=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+ const show=()=>{
+  if(n>=W.length){const s=good>=W.length-1?3:good>=W.length/2?2:1;const ns=setStar(u,"say",s);doneScreen(s,"unit:"+i,()=>go("say",i),ns?stickerMsg(u):"");return}
+  const w=W[n];
+  app.innerHTML=top("🗣️ Say it!","unit:"+i)+`<div class="dots">${W.map((x,k)=>`<i class="${k<n?"d":""}"></i>`).join("")}</div>
+  <button class="hero-pic" style="display:block;margin:0 auto" data-do="hear">${w.e}</button><p class="word">${esc(w.en)}</p><p class="es" style="text-align:center">${esc(w.es)}</p>
+  <div class="bar" style="align-items:center"><button class="round" style="width:70px;height:70px;font-size:32px" data-do="hear" aria-label="Escuchar">🔊</button>
+  ${hasSR&&!micBroken?`<button class="mic" data-do="mic" id="mic" aria-label="Hablar">🎤</button>`:""}
+  <button class="round" style="width:70px;height:70px;font-size:32px" data-do="skip" aria-label="Siguiente">⏭️</button></div>
+  <div class="bar"><button class="big ok" data-do="yes">✓ ¡Lo ha dicho!</button></div>
+  <p class="note" id="msg">${hasSR&&!micBroken?"Escucha, y que Vega pulse 🎤 y lo diga. Si el micro no la entiende, tú decides con ✓.":"Escucha la palabra, que Vega la repita y toca ✓ si lo ha dicho (vale aproximado: lo importante es que lo intente)."}</p>`;
+  speak(w.en+"... Say: "+w.en+"!");
+ };
+ const ok=()=>{chime(true);burst(document.querySelector(".hero-pic"));good++;srs(W[n],true);const my=seq;speak(praise(),{onend:()=>{if(my===seq){n++;show()}}})};
+ H.hear=()=>speak(W[n].en);
+ H.yes=ok;H.skip=()=>{n++;show()};
+ H.mic=(a,b)=>{b.classList.add("live");const msg=document.getElementById("msg");msg.textContent="Escuchando…";
+  listen(alts=>{b.classList.remove("live");
+   if(alts===null){msg.textContent="El micrófono no está disponible aquí (o no tiene permiso). Escucha a Vega y toca ✓.";b.remove();return}
+   if(heard(alts,W[n].en))ok();
+   else{msg.textContent=alts.length?`He oído: “${alts[0]}”. ¡Otra vez! (o toca ✓ si lo dijo bien)`:"No he oído nada. ¡Otra vez!";speak("Good try! Again: "+W[n].en)}})};
+ show();
+};
+
+/* ---- 4. Move (TPR) ---- */
+SCREENS.move=i=>{
+ const u=UNITS[+i],C=shuffle(u.move.slice());let n=0;
+ const show=()=>{
+  if(n>=C.length){const ns=setStar(u,"move",3);doneScreen(3,"unit:"+i,()=>go("move",i),ns?stickerMsg(u):"");return}
+  const c=C[n];
+  app.innerHTML=top("🤸 Move!","unit:"+i)+`<div class="dots">${C.map((x,k)=>`<i class="${k<n?"d":""}"></i>`).join("")}</div>
+  <div class="hero-pic">${c[1]}</div><p class="cmd">${esc(c[0])}</p><p class="es" style="text-align:center">${esc(c[2])}</p>
+  <div class="bar"><button class="big alt" data-do="rep">🔊 Again</button><button class="big ok" data-do="did">✓ Done!</button></div>
+  <p class="note">Mamá: hazlo tú también la primera vez, sin traducir. El gesto da el significado.</p>`;
+  speak(c[0]);
+ };
+ H.rep=()=>speak(C[n][0]);
+ H.did=(a,b)=>{chime(true);burst(b);const my=seq;speak(praise(),{onend:()=>{if(my===seq){n++;show()}}})};
+ show();
+};
+
+/* ---- 5. Story ---- */
+SCREENS.story=i=>{
+ const u=UNITS[+i],st=u.story;let p=-1;
+ const words=t=>t.split(/(\s+)/).map(tok=>{if(/^\s+$/.test(tok))return tok;const clean=tok.replace(/[^A-Za-z'-]/g,"");return clean?`<span class="w" data-do="sayw" data-a="${esc(clean)}">${esc(tok)}</span>`:esc(tok)}).join("");
+ const readPage=()=>{
+  if(p<0){speak(st.t);return}
+  const text=st.pages[p][1],spans=[...app.querySelectorAll(".txt .w")];
+  const starts=[];let pos=0;text.split(/(\s+)/).forEach(tok=>{if(!/^\s+$/.test(tok)&&tok.replace(/[^A-Za-z'-]/g,""))starts.push(pos);pos+=tok.length});
+  speak(text,{rate:.92,onb:e=>{if(e.name&&e.name!=="word")return;let k=starts.length-1;while(k>0&&starts[k]>e.charIndex)k--;spans.forEach(s=>s.classList.remove("hl"));spans[k]&&spans[k].classList.add("hl")},onend:()=>spans.forEach(s=>s.classList.remove("hl"))});
+ };
+ const show=()=>{
+  const last=p===st.pages.length-1;
+  app.innerHTML=top("📖 "+esc(st.t),"unit:"+i)+(p<0?
+   `<div class="page"><div class="pic">${st.cover}</div><p class="cover">${esc(st.t)}</p><p class="es">Mamá: léelo con ella señalando el dibujo. Toca cualquier palabra para oírla.</p></div>`:
+   `<div class="page"><div class="pic">${st.pages[p][0]}</div><p class="txt">${words(st.pages[p][1])}</p></div>`)+
+   `<div class="pager"><button class="round" data-do="prev" ${p<0?"disabled style=opacity:.3":""} aria-label="Atrás">◀️</button>
+   <button class="big alt" data-do="read">🔊 Read</button>
+   <button class="${last?"big ok":"round"}" data-do="next" aria-label="Siguiente">${last?"Questions ▶":"▶️"}</button></div>
+   <div class="dots" style="margin-top:12px">${st.pages.map((x,k)=>`<i class="${k<=p?"d":""}"></i>`).join("")}</div>`;
+  readPage();
+ };
+ H.read=readPage;H.prev=()=>{if(p>-1){p--;show()}};
+ H.next=()=>{if(p<st.pages.length-1){p++;show()}else quiz()};
+ const quiz=()=>{
+  const items=st.quiz.map(q=>({text:q[0],pic:q[2]||"",opts:q[1].map(e=>({e}))}));
+  choiceGame({title:"❓ "+esc(st.t),back:"unit:"+i,items,onDone:err=>{const s=starsFor(err);const ns=setStar(u,"story",s);doneScreen(s,"unit:"+i,()=>go("story",i),ns?stickerMsg(u):"")}});
+ };
+ show();
+};
+
+/* ---- 6. Chant (and rhymes) ---- */
+function chantView({title,back,lines,onFinish}){
+ app.innerHTML=top(title,back)+`<div class="clap" id="clap">👏</div><div class="page" style="text-align:left">${lines.map((l,k)=>`<button class="line" style="display:block;width:100%;text-align:left" data-do="one" data-a="${k}" id="l${k}">${esc(l)}</button>`).join("")}</div>
+ <div class="bar"><button class="big alt" data-do="listen">▶ Listen</button><button class="big" data-do="echo">🎤 Your turn!</button></div>
+ <p class="note">“Listen”: Lulu lo dice entero. “Your turn”: Lulu dice cada línea y deja un hueco para que Vega la repita. Mejor aún: cantadlo juntas dando palmas al ritmo.</p>`;
+ const clap=document.getElementById("clap");
+ const clear=()=>lines.forEach((l,k)=>document.getElementById("l"+k).classList.remove("on","you"));
+ const run=async echo=>{const my=++seq;clap.classList.add("go");
+  for(let k=0;k<lines.length;k++){if(my!==seq)return;clear();const el=document.getElementById("l"+k);el.classList.add("on");await sayP(lines[k],{rate:.95});
+   if(echo){if(my!==seq)return;el.classList.remove("on");el.classList.add("you");await wait(900+lines[k].length*75)}}
+  if(my!==seq)return;clear();clap.classList.remove("go");onFinish&&onFinish(echo)};
+ H.listen=()=>run(false);H.echo=()=>run(true);
+ H.one=k=>{seq++;clear();const el=document.getElementById("l"+k);el.classList.add("on");speak(lines[+k],{rate:.95,onend:()=>el.classList.remove("on")})};
+}
+SCREENS.chant=i=>{
+ const u=UNITS[+i];
+ chantView({title:"🎶 "+esc(u.chant.t),back:"unit:"+i,lines:u.chant.lines,onFinish:echo=>{const was=stars(u,"chant");const ns=setStar(u,"chant",echo?3:2);if(!was||ns){burst();chime(true);speak(echo?"Wonderful singing!":"Now it's your turn!")}}});
+};
+SCREENS.rhymes=()=>{
+ app.innerHTML=top("🎵 Rhymes","home")+`<p class="note">Rimas tradicionales inglesas que conocen todos los niños británicos. La voz las recita; si te las sabes cantadas, cántalas tú.</p>
+ <div class="grid">${RHYMES.map((r,k)=>`<button class="card" data-do="go" data-a="rhyme:${k}"><span class="ic">${r.ic}</span><b style="font-size:17px">${esc(r.t)}</b></button>`).join("")}</div>`;
+};
+SCREENS.rhyme=k=>{const r=RHYMES[+k];chantView({title:r.ic+" "+esc(r.t),back:"rhymes",lines:r.lines,onFinish:()=>{burst();speak("Lovely!")}})};
+
+/* ---- Review (spaced repetition) ---- */
+SCREENS.review=()=>{
+ const L=learned();
+ if(L.length<3){app.innerHTML=top("🔁 Review","home")+`<div class="done"><div class="hero-pic">🦉</div><p class="cmd">Play an island first!</p><p class="es">El repaso aparece cuando Vega ya ha visto palabras.</p></div>`;speak("Play an island first!");return}
+ let pool=dueList().sort((a,b)=>S.words[a.en].b-S.words[b.en].b);
+ if(pool.length<6)pool=pool.concat(shuffle(L.filter(w=>!pool.includes(w))).sort((a,b)=>S.words[a.en].b-S.words[b.en].b)).slice(0,6);
+ pool=shuffle(pool.slice(0,10));
+ const items=pool.map(w=>{const sib=wordsOf(w.u).filter(x=>x!==w);return{text:findText(w),w,opts:[w,...shuffle(sib).slice(0,2)].map(x=>({e:x.e,say:x.en}))}});
+ choiceGame({title:"🔁 Review",back:"home",items,onRight:(it,miss)=>{if(!miss)srs(it.w,true)},onWrong:it=>srs(it.w,false),
+  onDone:err=>doneScreen(starsFor(err),"home",()=>go("review"))});
+};
+
+/* ---- Stickers ---- */
+SCREENS.stickers=()=>{
+ app.innerHTML=top("🏆 Stickers","home")+`<p class="note">Una pegatina por cada isla completada (las 6 actividades).</p>
+ <div class="album">${UNITS.map(u=>{const has=S.stickers.includes(u.id);return `<button class="stk ${has?"":"no"}" data-do="${has?"sayw":"locked"}" data-a="${esc(u.en)}">${has?u.stk:"❔"}</button>`}).join("")}</div>`;
+ H.locked=()=>speak("Not yet!");
+};
+
+/* ---- Parent gate + parent area ---- */
+SCREENS.gate=()=>{
+ const opts=shuffle([5,7,9]);
+ app.innerHTML=top("Para mamá","home")+`<div class="gate"><p style="font-size:22px">Solo adultos: ¿cuánto es 3 + 4?</p><div class="opts n3">${opts.map(n=>`<button class="opt" data-do="ans" data-a="${n}">${n}</button>`).join("")}</div></div>`;
+ H.ans=n=>{if(+n===7)go("mom");else go("home")};
+};
+SCREENS.mom=()=>{
+ const L=learned(),st=S.settings;
+ const strong=L.filter(w=>S.words[w.en].b>=3),hard=L.filter(w=>S.words[w.en].err>0).sort((a,b)=>S.words[b.en].err-S.words[a.en].err).slice(0,10);
+ const days=Object.keys(S.days).map(Number).sort((a,b)=>b-a),week=days.filter(d=>d>today()-7);
+ const mins=week.reduce((s,d)=>s+S.days[d],0);
+ const vlist=voices.filter(v=>/^en/i.test(v.lang)).map(v=>v.name+" ("+v.lang+")");
+ app.innerHTML=top("Para mamá","home")+`<div class="momp">
+ <p><b>${L.length}</b> palabras vistas · <b>${strong.length}</b> bien aprendidas · <b>${S.stickers.length}</b>/12 islas completas · <b>${week.length}</b> días y <b>${mins}</b> min esta semana.</p>
+
+ <details open><summary>Cómo sacarle el máximo (lo que dice la investigación)</summary>
+ <ol>
+ <li><b>La app sola no basta: tú eres la clave.</b> Los niños pequeños aprenden sonidos y palabras de otro idioma mucho mejor de una persona que de una pantalla. Usa la app <i>con</i> ella: siéntate al lado, repite, señala, ríete.</li>
+ <li><b>Primero oír y entender; hablar vendrá después.</b> Es normal un “periodo de silencio” de semanas o meses. No la obligues a hablar ni le corrijas: repite tú la forma correcta (“Yes! A cat!”).</li>
+ <li><b>Mucho inglés, todos los días.</b> La cantidad de exposición es lo que más marca el nivel. Objetivo: 10–15 min de app + 15–30 min más de inglés “de verdad” (cuento, canción, juego, dibujos en inglés).</li>
+ <li><b>Cuentos repetidos.</b> Los cuentos con estructuras que se repiten son de lo más eficaz: el mismo cuento muchas veces es bueno, no aburrido.</li>
+ <li><b>Cuerpo y movimiento (TPR).</b> Responder a órdenes con el cuerpo (“Touch your nose!”) ancla el significado sin traducir.</li>
+ <li><b>Sacarlo de la pantalla.</b> Los juegos “Move!” piden buscar cosas de verdad en casa. Usa las frases de “inglés en casa” de cada isla en el baño, la comida, al vestirse.</li>
+ <li><b>Sin mezclar con la lectura en español.</b> Todavía no le enseñes a leer en inglés: está aprendiendo a leer español y las letras suenan distinto. Lectura en inglés, a partir de los 6–7 años y cuando lea con soltura en español.</li>
+ <li><b>Sigue cuidando el español.</b> Un buen español ayuda a aprender inglés; no hace falta dejar de hablarle en español.</li>
+ </ol></details>
+
+ <details><summary>Rutina diaria recomendada</summary>
+ <ul><li><b>Repaso</b> (botón 🔁, 3 min): la app elige las palabras que tocan hoy (repetición espaciada).</li>
+ <li><b>Una o dos actividades</b> de la isla actual, en orden: Listen → Find → Say → Move → Story → Chant.</li>
+ <li><b>Un cuento o rima</b> ya conocido, para cantar juntas.</li>
+ <li>Fuera de la app: dibujos animados o canciones en inglés (sin subtítulos en español), y las frases de la isla durante el día.</li>
+ <li>Para con ganas. Mejor 10 minutos felices que 30 a la fuerza. La app avisa del descanso.</li></ul>
+ <p>Avance: una isla se abre cuando la anterior tiene 4 de 6 actividades. Ritmo orientativo: una isla por semana o semana y media, repitiendo mucho.</p></details>
+
+ <details><summary>Progreso por islas</summary><table><tr><th>Isla</th><th>Actividades</th><th>Palabras sabidas</th></tr>
+ ${UNITS.map(u=>`<tr><td>${u.ic} ${esc(u.es)}</td><td>${doneCount(u)}/6</td><td>${wordsOf(u).filter(w=>S.words[w.en]&&S.words[w.en].b>=3).length}/${u.words.length}</td></tr>`).join("")}</table>
+ <p><b>Lo que más le cuesta:</b> ${hard.length?hard.map(w=>`${w.e} ${esc(w.en)} (${S.words[w.en].err})`).join(" · "):"nada todavía"}</p></details>
+
+ <details><summary>Inglés en casa: todas las frases</summary>
+ ${UNITS.map(u=>`<p><b>${u.ic} ${esc(u.es)}</b><br>${u.home.map(h=>`<button class="say-btn" data-do="sayw" data-a="${esc(h[0])}">🔊 ${esc(h[0])}</button> <span class="es">${esc(h[1])}</span>`).join("<br>")}</p>`).join("")}</details>
+
+ <details><summary>Ajustes</summary>
+ <label>Acento: <select id="acc"><option value="en-GB">Británico</option><option value="en-US">Americano</option></select></label>
+ <label>Velocidad de la voz: <input type="range" id="rate" min="0.6" max="1.1" step="0.05" value="${st.rate}"> <span id="rv">${st.rate}</span></label>
+ <label><input type="checkbox" id="es" ${st.showES?"checked":""}> Mostrar traducción en español (letra pequeña, para ti)</label>
+ <label>Aviso de descanso: <select id="brk"><option value="0">Nunca</option><option value="10">10 min</option><option value="15">15 min</option><option value="20">20 min</option></select></label>
+ <label><input type="checkbox" id="ul" ${st.unlockAll?"checked":""}> Desbloquear todas las islas</label>
+ <button class="sm" data-do="test">🔊 Probar voz</button>
+ <p class="es">Voces en inglés en este dispositivo: ${vlist.length?esc(vlist.join(", ")):"ninguna detectada todavía (en Android, instala “Inglés (Reino Unido)” en Ajustes → Texto a voz de Google)"}.</p></details>
+
+ <details><summary>Copia de seguridad del progreso</summary>
+ <p>El progreso se guarda solo en este dispositivo. Para pasarlo a otro, copia el código y pégalo allí.</p>
+ <button class="sm" data-do="exp">Crear código</button> <button class="sm" data-do="copy">Copiar</button>
+ <textarea id="bk" placeholder="Pega aquí un código para restaurar"></textarea>
+ <button class="sm" data-do="imp">Restaurar desde el código</button> <span id="bkmsg"></span>
+ <p style="margin-top:18px"><button class="sm red" data-do="reset" id="rst">Borrar todo el progreso</button></p></details>
+ </div>`;
+ const $=id=>document.getElementById(id);
+ $("acc").value=st.accent;$("brk").value=String(st.breakMin);
+ $("acc").onchange=e=>{st.accent=e.target.value;save()};
+ $("rate").oninput=e=>{st.rate=+e.target.value;$("rv").textContent=st.rate;save()};
+ $("es").onchange=e=>{st.showES=e.target.checked;save();document.body.classList.toggle("hide-es",!st.showES)};
+ $("brk").onchange=e=>{st.breakMin=+e.target.value;save()};
+ $("ul").onchange=e=>{st.unlockAll=e.target.checked;save()};
+ H.test=()=>speak("Hello, Vega! I'm Lulu. Let's learn English together!");
+ H.exp=()=>{try{$("bk").value=btoa(unescape(encodeURIComponent(JSON.stringify(S))))}catch(e){$("bkmsg").textContent="No se pudo crear."}};
+ H.copy=()=>{const v=$("bk").value;if(!v){H.exp()}navigator.clipboard&&navigator.clipboard.writeText($("bk").value).then(()=>$("bkmsg").textContent="Copiado ✓",()=>{$("bk").select();$("bkmsg").textContent="Selecciona y copia a mano."})};
+ H.imp=()=>{try{const o=JSON.parse(decodeURIComponent(escape(atob($("bk").value.trim()))));if(!o.settings||!o.stars)throw 0;S=o;S.settings=Object.assign({},DEF.settings,S.settings);save();$("bkmsg").textContent="Restaurado ✓"}catch(e){$("bkmsg").textContent="Código no válido."}};
+ let armed=false;H.reset=(a,b)=>{if(!armed){armed=true;b.textContent="¿Seguro? Toca otra vez para borrar";return}S=JSON.parse(JSON.stringify(DEF));save();go("home")};
+};
+
+/* ======================= TIME & BREAKS ======================= */
+let sessionStart=Date.now(),restShown=false;
+setInterval(()=>{
+ if(document.hidden)return;
+ const d=today();S.days[d]=(S.days[d]||0)+1;
+ const ks=Object.keys(S.days).map(Number).sort((a,b)=>a-b);while(ks.length>60)delete S.days[ks.shift()];
+ save();
+ const lim=S.settings.breakMin;
+ if(lim&&!restShown&&Date.now()-sessionStart>=lim*60000){
+  restShown=true;const o=document.createElement("div");o.className="rest";
+  o.innerHTML=`<section><div>🌳🦉</div><h2>Time for a break!</h2><p>Let's play outside!</p><p style="opacity:.8;font-size:15px">Llevamos ${lim} minutos. Buen momento para parar y seguir en inglés jugando sin pantalla.</p><button class="big ok" id="restok">OK</button></section>`;
+  document.body.appendChild(o);speak("Time for a break! Let's play outside!");
+  o.querySelector("#restok").onclick=()=>{o.remove();sessionStart=Date.now();restShown=false};
+ }
+},60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-sessionStart>30*60000){sessionStart=Date.now()}});
+
+go("home");
+}
+</script>
+<script>if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}</script>
+</body>
+</html>
